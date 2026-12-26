@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">照片上墙</string>
+    <string name="main_title">照片墙</string>
+    <string name="main_subtitle">把喜欢的照片贴上软木墙，戴上头显转头环视四周</string>
+    <string name="count_format">已添加 %1$d / %2$d 张</string>
+    <string name="btn_add_photo">添加照片</string>
+    <string name="btn_importing">正在导入…</string>
+    <string name="btn_calibrate">校准</string>
+    <string name="btn_enter_headset">进入头显模式</string>
+    <string name="empty_title">还没有照片</string>
+    <string name="empty_hint">点上方「添加照片」，从手机里一次选择多张照片，它们会自动排布到房间的四面墙上</string>
+    <string name="main_hint">照片仅保存在本机应用目录 · 使用系统选择器，无需相册/存储权限</string>
+    <string name="delete_photo_desc">删除照片</string>
+    <string name="delete_x">×</string>
+    <string name="delete_dialog_title">删除这张照片？</string>
+    <string name="delete_dialog_message">只从照片墙移除，不会删除相册里的原图。</string>
+    <string name="delete_confirm">删除</string>
+    <string name="cancel">取消</string>
+    <string name="limit_reached">最多支持 48 张照片，请先删除一些再添加。</string>
+    <string name="import_result_added">已添加 %1$d 张照片</string>
+    <string name="import_result_skipped_limit">，%1$d 张超出 48 张上限已跳过</string>
+    <string name="import_result_failed">，%1$d 张读取失败</string>
+    <string name="import_result_none">没有导入成功（可能已到 48 张上限或照片无法读取）</string>
+    <string name="delete_result_removed">已删除</string>
+    <string name="delete_result_missing">照片已不存在</string>
+    <string name="calib_title">瞳距 / 画面校准</string>
+    <string name="calib_intro">先按默认值体验；若双眼画面不重合、边缘发胀或画面偏位，再微调下面参数。进入头显并戴好后会自动把当前正前方校准为 0 号墙正面并调平；之后可长按音量键或注视墙顶「视角回正」牌重新校准。</string>
+    <string name="calib_ipd">瞳距（mm）</string>
+    <string name="calib_h_offset">水平偏移（双眼外扩 %）</string>
+    <string name="calib_v_offset">垂直偏移（向上 %）</string>
+    <string name="calib_fov">单眼垂直视场角（°）</string>
+    <string name="calib_distortion">桶形畸变预校正强度（%）</string>
+    <string name="calib_footnote">水平偏移：正值让左眼画面向左、右眼画面向右；负值相反。垂直偏移：正值让双眼画面一起上移。
+桶形畸变：为 Cardboard 类凸透镜预校正，0 为关闭；默认 100 对应 k1=0.25、k2=0.10。
+视角校准：戴好头显、屏幕上方朝上并正视前方保持约 0.9 秒会自动校准（进入后最多等待约 10 秒）；长按音量键 0.5 秒会以当前朝向对准最近一面墙中心并调平；注视某面墙顶「视角回正」牌 1.5 秒会按该牌位置校准，之后自然平视即面对该墙中心。</string>
+    <string name="calib_save">保存</string>
+    <string name="calib_reset">恢复默认</string>
+    <string name="calib_saved">校准已保存，进入头显后生效</string>
+    <string name="calib_reset_done">已恢复默认值，点「保存」生效</string>
+    <string name="no_gyro_toast">未检测到陀螺仪/旋转矢量传感器，头显视角将保持固定。</string>
+</resources>

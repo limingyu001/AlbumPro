@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cream">#F6EFE3</color>
+    <color name="card">#FFF9EF</color>
+    <color name="ink">#3B2A1E</color>
+    <color name="muted">#7D6B5D</color>
+    <color name="cork_brown">#A66A3E</color>
+    <color name="cork_dark">#6D452A</color>
+    <color name="accent">#E7A437</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="thumb_placeholder">#E8D7BE</color>
+    <color name="stroke_soft">#E3D3BF</color>
+</resources>
