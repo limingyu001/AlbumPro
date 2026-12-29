@@ -13,9 +13,6 @@ data class PhotoRect(val wall: Int, val u: Float, val v: Float, val width: Float
  * v ∈ [SAFE_CENTER_V - SAFE_HEIGHT/2, SAFE_CENTER_V + SAFE_HEIGHT/2]。
  */
 object WallLayout {
-    private const val MIN_ASPECT = 0.2f
-    private const val MAX_ASPECT = 5.0f
-    private const val DEFAULT_ASPECT = 1.0f
     private const val TIE_RELATIVE_EPS = 1e-5f
 
     fun layout(aspects: List<Float>): List<PhotoRect> {
@@ -32,23 +29,54 @@ object WallLayout {
         var start = 0
         for (wall in 0 until 4) {
             val count = base + if (wall < extra) 1 else 0
-            if (count > 0) layoutWall(wall, sanitized, start, count, result)
+            if (count > 0) {
+                layoutWall(
+                    wall, sanitized, start, count,
+                    RoomSpec.SAFE_WIDTH, RoomSpec.SAFE_HEIGHT, RoomSpec.SAFE_CENTER_V, result
+                )
+            }
             start += count
         }
         return result
     }
 
-    /** 非有限或 <=0 按 1.0；其余 clamp 到 [0.2, 5.0]。 */
-    private fun sanitizeAspect(aspect: Float): Float = when {
-        !aspect.isFinite() || aspect <= 0f -> DEFAULT_ASPECT
-        aspect < MIN_ASPECT -> MIN_ASPECT
-        aspect > MAX_ASPECT -> MAX_ASPECT
+    /**
+     * 单面照片墙：全部照片按添加顺序排布在 0 号墙（正面墙）的相片安全区内，
+     * 使用与 [layout] 相同的“网格面积最大 + 更紧凑”策略，不重叠、不出安全区、保持宽高比。
+     */
+    fun layoutSingleWall(aspects: List<Float>): List<PhotoRect> {
+        val n = aspects.size
+        require(n <= RoomSpec.MAX_PHOTOS) {
+            "Too many photos: $n (max ${RoomSpec.MAX_PHOTOS})"
+        }
+        if (n == 0) return emptyList()
+        val sanitized = FloatArray(n) { i -> sanitizeAspect(aspects[i]) }
+        val result = ArrayList<PhotoRect>(n)
+        layoutWall(
+            0, sanitized, 0, n,
+            RoomSpec.GALLERY_SAFE_WIDTH, RoomSpec.GALLERY_SAFE_HEIGHT, RoomSpec.GALLERY_SAFE_CENTER_V, result
+        )
+        return result
+    }
+
+    /** 把宽高比限制在 [0.2, 5.0]，非法值按 1.0；供展台排布等复用。 */
+    fun sanitizeAspect(aspect: Float): Float = when {
+        !aspect.isFinite() || aspect <= 0f -> 1f
+        aspect < 0.2f -> 0.2f
+        aspect > 5f -> 5f
         else -> aspect
     }
 
-    private fun layoutWall(wall: Int, aspects: FloatArray, start: Int, count: Int, out: MutableList<PhotoRect>) {
-        val safeW = RoomSpec.SAFE_WIDTH
-        val safeH = RoomSpec.SAFE_HEIGHT
+    private fun layoutWall(
+        wall: Int,
+        aspects: FloatArray,
+        start: Int,
+        count: Int,
+        safeW: Float,
+        safeH: Float,
+        safeCenterV: Float,
+        out: MutableList<PhotoRect>
+    ) {
         val gap = RoomSpec.CARD_GAP
 
         var bestCols = 1
@@ -98,7 +126,7 @@ object WallLayout {
         check(bestRows * bestCols >= count) { "Invalid grid for wall $wall" }
 
         val safeLeft = -safeW / 2f
-        val safeTop = RoomSpec.SAFE_CENTER_V + safeH / 2f
+        val safeTop = safeCenterV + safeH / 2f
         for (k in 0 until count) {
             val row = k / bestCols
             val col = k % bestCols

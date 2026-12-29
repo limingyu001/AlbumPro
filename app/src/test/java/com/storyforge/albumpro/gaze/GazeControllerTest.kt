@@ -1,5 +1,6 @@
 package com.storyforge.albumpro.gaze
 
+import com.storyforge.albumpro.layout.FocusLayout
 import com.storyforge.albumpro.layout.PhotoRect
 import com.storyforge.albumpro.layout.RoomSpec
 import com.storyforge.albumpro.layout.WallLayout
@@ -84,23 +85,24 @@ class GazeControllerTest {
         assertNotNull(panel)
         panel!!
         assertEquals(0, panel.photoIndex)
-        assertVec(Vec3(0f, 0f, -GazeController.ZOOM_DISTANCE), panel.origin, "origin")
+        // 全息展台：英雄照片中心 = forward * STAGE_DISTANCE + up * HERO_CENTER_UP
+        assertVec(Vec3(0f, FocusLayout.HERO_CENTER_UP, -GazeController.ZOOM_DISTANCE), panel.origin, "origin")
         assertVec(Vec3(1f, 0f, 0f), panel.right, "right")
         assertVec(Vec3(0f, 1f, 0f), panel.up, "up")
         assertVec(Vec3(0f, 0f, 1f), panel.normal, "normal")
+        // 1.5 宽高比：宽度顶满 0.86m，高度 = 0.86 / 1.5
         assertEquals(GazeController.ZOOM_MAX_PHOTO_WIDTH, panel.photoWidth, 1e-5f)
-        assertEquals(0.92f / 1.5f, panel.photoHeight, eps)
+        assertEquals(GazeController.ZOOM_MAX_PHOTO_WIDTH / 1.5f, panel.photoHeight, eps)
         assertEquals(1.5f, panel.photoWidth / panel.photoHeight, 1e-4f)
         assertEquals(GazeController.ZOOM_MAX_PHOTO_WIDTH, panel.photoWidth, 1e-5f)
         assertTrue(panel.photoHeight <= GazeController.ZOOM_MAX_PHOTO_HEIGHT + 1e-5f)
         assertEquals(0f, panel.backCenterU, 1e-6f)
-        val expectedBackV = -(panel.photoHeight / 2f + GazeController.BACK_BUTTON_GAP + GazeController.BACK_BUTTON_HEIGHT / 2f)
-        assertEquals(expectedBackV, panel.backCenterV, eps)
+        // 返回按钮固定在展台下方 v = BACK_CENTER_V，不随英雄照片高度变化
+        assertEquals(FocusLayout.BACK_CENTER_V, panel.backCenterV, eps)
         assertTrue(panel.backCenterV < 0f)
-        // 返回按钮在照片下方且留 BACK_BUTTON_GAP 间距
         val buttonTop = panel.backCenterV + panel.backHeight / 2f
         val photoBottom = -panel.photoHeight / 2f
-        assertEquals(GazeController.BACK_BUTTON_GAP, photoBottom - buttonTop, eps)
+        assertTrue("返回按钮应与英雄照片保持明显间距", photoBottom - buttonTop > 0.15f)
         assertEquals(GazeController.BACK_BUTTON_WIDTH, panel.backWidth, 1e-6f)
         assertEquals(GazeController.BACK_BUTTON_HEIGHT, panel.backHeight, 1e-6f)
     }
@@ -146,9 +148,9 @@ class GazeControllerTest {
         assertNull(plaqueLook.firedAction)
         assertTrue(ctrl.isZoomed)
 
-        // 面板几何未被破坏
+        // 展台几何未被破坏
         assertEquals(panel, ctrl.zoomPanel)
-        assertEquals(-(panel.photoHeight / 2f + GazeController.BACK_BUTTON_GAP + GazeController.BACK_BUTTON_HEIGHT / 2f), panel.backCenterV, eps)
+        assertEquals(FocusLayout.BACK_CENTER_V, panel.backCenterV, eps)
     }
 
     @Test
@@ -617,17 +619,14 @@ class GazeControllerTest {
             val hitsHeight = abs(p.photoHeight - GazeController.ZOOM_MAX_PHOTO_HEIGHT) < 1e-5f
             assertTrue("one dimension should hit max for " + aspect, hitsWidth || hitsHeight)
             assertEquals(0f, p.backCenterU, 1e-6f)
-            assertEquals(
-                -(p.photoHeight / 2f + GazeController.BACK_BUTTON_GAP + GazeController.BACK_BUTTON_HEIGHT / 2f),
-                p.backCenterV,
-                eps
-            )
+            assertEquals(FocusLayout.BACK_CENTER_V, p.backCenterV, eps)
             assertEquals(GazeController.BACK_BUTTON_WIDTH, p.backWidth, 1e-6f)
             assertEquals(GazeController.BACK_BUTTON_HEIGHT, p.backHeight, 1e-6f)
 
-            // origin 在视线上距眼位 ZOOM_DISTANCE；normal 朝向观察者；三轴正交
-            assertVec(forward * GazeController.ZOOM_DISTANCE, p.origin, "origin " + aspect)
-            assertEquals(GazeController.ZOOM_DISTANCE, p.origin.length(), eps)
+            // origin 在视线上距眼位 ZOOM_DISTANCE，并上移 HERO_CENTER_UP；normal 朝向观察者；三轴正交
+            assertVec(forward * GazeController.ZOOM_DISTANCE + p.up * FocusLayout.HERO_CENTER_UP, p.origin, "origin " + aspect)
+            assertEquals(GazeController.ZOOM_DISTANCE, p.origin dot forward, eps)
+            assertEquals(FocusLayout.HERO_CENTER_UP, p.origin dot p.up, eps)
             assertVec(-forward, p.normal, "normal " + aspect, 1e-3f)
             assertEquals(1f, p.right.length(), eps)
             assertEquals(1f, p.up.length(), eps)
@@ -644,5 +643,39 @@ class GazeControllerTest {
             assertEquals(0f, centerAgain.progress, 1e-6f)
             assertNull(centerAgain.firedAction)
         }
+    }
+
+    @Test
+    fun resetDwell_clearsOnlyWallDwell_andKeepsZoomState() {
+        val (ctrl, _) = singlePhotoController(1.5f)
+        val (f, r, u) = facingWall(0)
+
+        // 累计 1.0s 后重置：进度归零，不会在 0.5s 后就触发
+        ctrl.update(f, r, u, 1.0f)
+        ctrl.resetDwell()
+        val after = ctrl.update(f, r, u, 0.2f)
+        assertEquals(GazeTarget.Photo(0, 0), after.target)
+        assertEquals(0.2f / 1.5f, after.progress, eps)
+        assertNull(after.firedAction)
+        assertFalse(ctrl.isZoomed)
+
+        // 继续 1.3s 后触发全息展台
+        val fired = ctrl.update(f, r, u, 1.3f)
+        assertEquals(GazeAction.OPEN_DETAIL, fired.firedAction)
+        assertTrue(ctrl.isZoomed)
+        val panel = ctrl.zoomPanel!!
+
+        // 展台态下 resetDwell 不清除展台、也不清除返回按钮的停留进度
+        ctrl.lookAt(backButtonCenter(panel), 1.0f)
+        ctrl.resetDwell()
+        assertTrue(ctrl.isZoomed)
+        assertNotNull(ctrl.zoomPanel)
+        val partial = ctrl.lookAt(backButtonCenter(panel), 0.4f)
+        assertEquals(GazeTarget.BackButton, partial.target)
+        assertEquals(1.4f / 1.5f, partial.progress, eps)
+        assertNull(partial.firedAction)
+        val back = ctrl.lookAt(backButtonCenter(panel), 0.1f)
+        assertEquals(GazeAction.BACK_TO_WALL, back.firedAction)
+        assertFalse(ctrl.isZoomed)
     }
 }

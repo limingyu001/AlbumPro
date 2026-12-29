@@ -29,6 +29,11 @@ object RoomSpec {
     const val CARD_GAP = 0.08f
     const val CARD_OFFSET = 0.04f
 
+    /** 单面照片墙（0 号墙）的相片安全区：比四面墙模式更大，充分利用正面软木墙。 */
+    const val GALLERY_SAFE_WIDTH = 4.50f
+    const val GALLERY_SAFE_HEIGHT = 1.80f
+    const val GALLERY_SAFE_CENTER_V = -0.42f
+
     /** 每面墙顶部的"视角回正"与"退出头显"牌位，固定在照片安全区上方。 */
     const val PLAQUE_CENTER_V = 0.70f
     const val PLAQUE_HALF_W = 0.31f

@@ -71,6 +71,16 @@ class HeadTracker(
     @Volatile
     private var hintVisible = false
 
+    @Volatile
+    private var hintProgress = 0f
+
+    @Volatile
+    private var calibrationSerial = 0
+
+    /** 最近一次完整校准的来源：0 自动校准，1 回正牌，2 音量键/最近墙回正。 */
+    @Volatile
+    private var lastCalibrationCode = 0
+
     private var pendingNearestWall = false
     private var pendingPlaqueCalibration = false
     private val pendingTargetDir = FloatArray(3)
@@ -91,6 +101,18 @@ class HeadTracker(
     val shouldShowCalibrationHint: Boolean
         get() = hintVisible
 
+    /** GL 线程读取：自动校准保持进度 0..1，用于提示条底部进度条。 */
+    val calibrationHintProgress: Float
+        get() = hintProgress
+
+    /** GL 线程读取：每次完整姿态校准成功递增，渲染器据此弹出回正 Toast。 */
+    val calibrationCount: Int
+        get() = calibrationSerial
+
+    /** GL 线程读取：最近一次完整校准是否由自动稳定触发。 */
+    val lastCalibrationWasAuto: Boolean
+        get() = lastCalibrationCode == 0
+
     fun start(displayRotation: Int) {
         if (started) return
         this.displayRotation = displayRotation
@@ -106,6 +128,7 @@ class HeadTracker(
         lastFrameNs = 0L
         havePrevRawW = false
         hintVisible = false
+        hintProgress = 0f
         pendingNearestWall = false
         pendingPlaqueCalibration = false
 
@@ -159,6 +182,7 @@ class HeadTracker(
         started = false
         autoCalibrationActive = false
         hintVisible = false
+        hintProgress = 0f
         runCatching { sensorManager.unregisterListener(this) }
         worker?.quitSafely()
         worker = null
@@ -201,6 +225,7 @@ class HeadTracker(
     fun cancelAutoCalibration() {
         autoCalibrationActive = false
         hintVisible = false
+        hintProgress = 0f
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -324,6 +349,7 @@ class HeadTracker(
                 if (autoWindowStartNs == 0L) autoWindowStartNs = nowNs
                 if (nowNs - autoWindowStartNs > AUTO_WINDOW_NS) {
                     autoCalibrationActive = false
+                    hintProgress = 0f
                     Log.d(TAG, "auto-calibration window expired; keeping provisional gravity+yaw view")
                 }
             }
@@ -360,6 +386,7 @@ class HeadTracker(
                 }
             }
             if (!stableNow) stableNs = 0L
+            hintProgress = if (upright) (stableNs.toFloat() / AUTO_STABLE_NS).coerceIn(0f, 1f) else 0f
             System.arraycopy(rawW, 0, prevRawW, 0, 9)
             havePrevRawW = true
             lastFrameNs = nowNs
@@ -417,7 +444,14 @@ class HeadTracker(
         fullCalibrated = true
         autoCalibrationActive = false
         hintVisible = false
+        hintProgress = 0f
         stableNs = 0L
+        lastCalibrationCode = when (reason) {
+            "auto-stable" -> 0
+            "recenter-plaque" -> 1
+            else -> 2
+        }
+        calibrationSerial++
         Log.d(TAG, "full-pose calibrated by " + reason + " displayRotation=" + displayRotation)
     }
 

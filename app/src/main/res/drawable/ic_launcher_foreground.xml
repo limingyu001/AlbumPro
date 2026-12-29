@@ -4,19 +4,57 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- 柔和的暗部投影 -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-5">
+        <path
+            android:fillColor="#3D1A0E08"
+            android:pathData="M37,26 h36 a6,6 0 0 1 6,6 v52 a6,6 0 0 1 -6,6 h-36 a6,6 0 0 1 -6,-6 v-52 a6,6 0 0 1 6,-6 z" />
+        <!-- 相纸卡 -->
+        <path
+            android:fillColor="#FFFFF7EA"
+            android:pathData="M35,23 h36 a6,6 0 0 1 6,6 v52 a6,6 0 0 1 -6,6 h-36 a6,6 0 0 1 -6,-6 v-52 a6,6 0 0 1 6,-6 z" />
+        <!-- 照片：暖色天空 + 太阳 + 层叠山丘 -->
+        <path
+            android:fillColor="#FFF2B25E"
+            android:pathData="M39,31 h32 a2.2,2.2 0 0 1 2.2,2.2 v24.6 a2.2,2.2 0 0 1 -2.2,2.2 h-32 a2.2,2.2 0 0 1 -2.2,-2.2 v-24.6 a2.2,2.2 0 0 1 2.2,-2.2 z" />
+        <path
+            android:fillColor="#FFFFE6AE"
+            android:pathData="M60,38.5 m-4.2,0 a4.2,4.2 0 1 0 8.4,0 a4.2,4.2 0 1 0 -8.4,0" />
+        <path
+            android:fillColor="#FFD0874D"
+            android:pathData="M37,58 L47,46 L55,53 L62,48 L72,57 V62 H37 Z" />
+        <path
+            android:fillColor="#FF9A5C32"
+            android:pathData="M37,64 L45,56.5 L53,61.5 L61,55.5 L72,63 V66 H37 Z" />
+        <!-- 底片留白与手写线 -->
+        <path
+            android:fillColor="#FFD9C3A6"
+            android:pathData="M40,73 h22 v3 h-22 z" />
+        <path
+            android:fillColor="#FFE9D9C4"
+            android:pathData="M40,79 h13 v2 h-13 z" />
+        <!-- 顶部和纸胶带 -->
+        <path
+            android:fillColor="#F2E7A437"
+            android:pathData="M45,17.5 h18 v9 h-18 z" />
+        <path
+            android:fillColor="#66FFF1C9"
+            android:pathData="M47.5,17.5 h2 v9 h-2 z" />
+        <path
+            android:fillColor="#66FFF1C9"
+            android:pathData="M58.5,17.5 h2 v9 h-2 z" />
+    </group>
+    <!-- 星芒与微光点 -->
     <path
-        android:fillColor="#FFF9EF"
-        android:pathData="M34,26h40a6,6 0,0 1,6 6v44a6,6 0,0 1,-6 6h-40a6,6 0,0 1,-6 -6v-44a6,6 0,0 1,6 -6z" />
+        android:fillColor="#FFFFD27A"
+        android:pathData="M81,20 L82.8,24.7 L87.5,26.5 L82.8,28.3 L81,33 L79.2,28.3 L74.5,26.5 L79.2,24.7 Z" />
     <path
-        android:fillColor="#C98F5A"
-        android:pathData="M35,35h38v32h-38z" />
+        android:fillColor="#CCFFF1C9"
+        android:pathData="M88,35 m-1.4,0 a1.4,1.4 0 1 0 2.8,0 a1.4,1.4 0 1 0 -2.8,0" />
     <path
-        android:fillColor="#F2B441"
-        android:pathData="M35,67L46,52L53,59L61,47L73,62V67Z" />
-    <path
-        android:fillColor="#FFF9EF"
-        android:pathData="M54,44m-4,0a4,4 0,1 0,8 0a4,4 0,1 0,-8 0" />
-    <path
-        android:fillColor="#6D452A"
-        android:pathData="M40,72h28v3h-28z" />
+        android:fillColor="#99FFF1C9"
+        android:pathData="M24,62 m-1.2,0 a1.2,1.2 0 1 0 2.4,0 a1.2,1.2 0 1 0 -2.4,0" />
 </vector>

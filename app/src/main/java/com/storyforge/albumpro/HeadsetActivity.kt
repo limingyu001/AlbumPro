@@ -23,7 +23,7 @@ import com.storyforge.albumpro.sensor.HeadTracker
 /**
  * 头显模式容器：横屏、沉浸式全屏、常亮、GLSurfaceView 连续渲染、低延迟姿态跟踪。
  * 退出方式：注视墙顶「退出头显」牌 1.5 秒；或系统返回键（放大态先回墙面）。
- * 回正方式：注视墙顶「视角回正」牌 1.5 秒；或长按音量加/减键 600ms。
+ * 回正方式：注视墙顶「视角回正」牌 1.5 秒；或长按音量加/减键 500ms。
  */
 class HeadsetActivity : Activity() {
 
@@ -163,7 +163,7 @@ class HeadsetActivity : Activity() {
     }
 
     /**
-     * 长按音量加或音量减 600ms 触发回正；短按也不改变系统音量（头显中避免误触）。
+     * 长按音量加或音量减 500ms 触发回正；短按也不改变系统音量（头显中避免误触）。
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode

@@ -1,5 +1,6 @@
 package com.storyforge.albumpro.gaze
 
+import com.storyforge.albumpro.layout.FocusLayout
 import com.storyforge.albumpro.layout.PhotoRect
 import com.storyforge.albumpro.layout.RoomSpec
 import com.storyforge.albumpro.math.Vec3
@@ -14,16 +15,21 @@ sealed class GazeTarget {
     object BackButton : GazeTarget()
 }
 
+/**
+ * 注视选中照片后的“全息展台”平面：
+ * 英雄照片居中放大（origin 为其中心，位于触发时视线前 STAGE_DISTANCE 米并上移 HERO_CENTER_UP），
+ * 其余照片围绕它排列成环形缩略图，右侧为全息 UI 面板（见 [FocusLayout]），下方为返回按钮。
+ */
 data class ZoomPanel(
     val photoIndex: Int,
-    val origin: Vec3,        // 面板平面中心 = forward * ZOOM_DISTANCE
+    val origin: Vec3,        // 英雄照片中心 = forward * ZOOM_DISTANCE + up * HERO_CENTER_UP
     val right: Vec3,
     val up: Vec3,
     val normal: Vec3,        // 朝向观察者 = right × up
     val photoWidth: Float,
     val photoHeight: Float,
     val backCenterU: Float,  // 返回按钮中心相对 origin 在 right 上的偏移
-    val backCenterV: Float,  // 返回按钮中心相对 origin 在 up 上的偏移（负值，位于照片下方）
+    val backCenterV: Float,  // 返回按钮中心相对 origin 在 up 上的偏移（固定为 FocusLayout.BACK_CENTER_V）
     val backWidth: Float,
     val backHeight: Float
 )
@@ -81,6 +87,17 @@ class GazeController(photos: List<PhotoRect> = emptyList(), val dwellSeconds: Fl
         dwellTime = 0f
         rearmAfterZoom = true
         blockedPhotoIndex = NO_PHOTO
+    }
+
+    /**
+     * 校准导致视角跳变时调用：清空当前照片/牌位的停留累计，避免把校准前的注视时间带入新视角。
+     * 不影响展台状态与“回到墙面后屏蔽同一照片”的防重复逻辑。
+     */
+    fun resetDwell() {
+        if (zoom == null) {
+            dwellTarget = null
+            dwellTime = 0f
+        }
     }
 
     /**
@@ -231,42 +248,33 @@ class GazeController(photos: List<PhotoRect> = emptyList(), val dwellSeconds: Fl
         } else {
             1f
         }
-        val photoWidth: Float
-        val photoHeight: Float
-        if (aspect >= ZOOM_MAX_PHOTO_WIDTH / ZOOM_MAX_PHOTO_HEIGHT) {
-            photoWidth = ZOOM_MAX_PHOTO_WIDTH
-            photoHeight = ZOOM_MAX_PHOTO_WIDTH / aspect
-        } else {
-            photoHeight = ZOOM_MAX_PHOTO_HEIGHT
-            photoWidth = ZOOM_MAX_PHOTO_HEIGHT * aspect
-        }
+        val hero = FocusLayout.heroSize(aspect)
         val panelRight = right.normalized()
         val panelUp = up.normalized()
         val panelNormal = (panelRight cross panelUp).normalized()
-        val origin = dir * ZOOM_DISTANCE
-        val backCenterV = -(photoHeight * 0.5f + BACK_BUTTON_GAP + BACK_BUTTON_HEIGHT * 0.5f)
+        // 英雄照片中心：触发时视线前 STAGE_DISTANCE 米，整体上移 HERO_CENTER_UP。
+        val origin = dir * ZOOM_DISTANCE + panelUp * FocusLayout.HERO_CENTER_UP
         return ZoomPanel(
             photoIndex = index,
             origin = origin,
             right = panelRight,
             up = panelUp,
             normal = panelNormal,
-            photoWidth = photoWidth,
-            photoHeight = photoHeight,
+            photoWidth = hero[0],
+            photoHeight = hero[1],
             backCenterU = 0f,
-            backCenterV = backCenterV,
+            backCenterV = FocusLayout.BACK_CENTER_V,
             backWidth = BACK_BUTTON_WIDTH,
             backHeight = BACK_BUTTON_HEIGHT
         )
     }
 
     companion object {
-        const val ZOOM_DISTANCE = 1.6f
-        const val ZOOM_MAX_PHOTO_WIDTH = 0.92f
-        const val ZOOM_MAX_PHOTO_HEIGHT = 0.70f
-        const val BACK_BUTTON_WIDTH = 0.56f
-        const val BACK_BUTTON_HEIGHT = 0.15f
-        const val BACK_BUTTON_GAP = 0.09f
+        const val ZOOM_DISTANCE = FocusLayout.STAGE_DISTANCE
+        const val ZOOM_MAX_PHOTO_WIDTH = FocusLayout.HERO_MAX_WIDTH
+        const val ZOOM_MAX_PHOTO_HEIGHT = FocusLayout.HERO_MAX_HEIGHT
+        const val BACK_BUTTON_WIDTH = FocusLayout.BACK_BUTTON_WIDTH
+        const val BACK_BUTTON_HEIGHT = FocusLayout.BACK_BUTTON_HEIGHT
         const val NO_TARGET_DISTANCE_WALL = 2.0f
 
         private const val FIRE_EPS = 1e-5f

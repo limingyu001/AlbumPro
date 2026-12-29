@@ -2,6 +2,7 @@ package com.storyforge.albumpro.render
 
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -42,6 +43,25 @@ object StereoWarpMath {
             if (need > overscan) overscan = need
         }
         return overscan
+    }
+
+    /**
+     * 计算单眼离屏纹理的目标像素尺寸：先按 overscan 放大到能覆盖畸变采样（让屏幕中心接近 1:1 采样），
+     * 再限制最大边不超过 [maxEyeDim]（等比例缩小）。overscan 非法时按 1 处理并钳制在 [1, 2]。
+     * @return IntArray(width, height)，均不小于 1
+     */
+    fun eyeTargetSize(halfWidth: Int, height: Int, overscan: Float, maxEyeDim: Float = 2048f): IntArray {
+        val hw = max(1, halfWidth)
+        val hh = max(1, height)
+        val os = if (overscan.isFinite()) overscan.coerceIn(1f, 2f) else 1f
+        val desiredW = hw * os
+        val desiredH = hh * os
+        val largest = max(desiredW, desiredH)
+        val cap = if (maxEyeDim > 1f && largest > maxEyeDim) maxEyeDim / largest else 1f
+        return intArrayOf(
+            max(1, (desiredW * cap).roundToInt()),
+            max(1, (desiredH * cap).roundToInt())
+        )
     }
 
     /** 离屏源投影的垂直半视场正切：srcTanHalfY = tanHalfScreenY * overscan * SOURCE_SAFETY。 */

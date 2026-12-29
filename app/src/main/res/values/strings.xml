@@ -2,14 +2,14 @@
 <resources>
     <string name="app_name">照片上墙</string>
     <string name="main_title">照片墙</string>
-    <string name="main_subtitle">把喜欢的照片贴上软木墙，戴上头显转头环视四周</string>
+    <string name="main_subtitle">把喜欢的照片贴上正面软木墙，戴上头显注视 1.5 秒进入全息展台</string>
     <string name="count_format">已添加 %1$d / %2$d 张</string>
     <string name="btn_add_photo">添加照片</string>
     <string name="btn_importing">正在导入…</string>
     <string name="btn_calibrate">校准</string>
     <string name="btn_enter_headset">进入头显模式</string>
     <string name="empty_title">还没有照片</string>
-    <string name="empty_hint">点上方「添加照片」，从手机里一次选择多张照片，它们会自动排布到房间的四面墙上</string>
+    <string name="empty_hint">点上方「添加照片」，从手机里一次选择多张照片，它们会自动排布到正面照片墙上；进入头显注视 1.5 秒即可进入全息展台</string>
     <string name="main_hint">照片仅保存在本机应用目录 · 使用系统选择器，无需相册/存储权限</string>
     <string name="delete_photo_desc">删除照片</string>
     <string name="delete_x">×</string>
@@ -39,4 +39,36 @@
     <string name="calib_saved">校准已保存，进入头显后生效</string>
     <string name="calib_reset_done">已恢复默认值，点「保存」生效</string>
     <string name="no_gyro_toast">未检测到陀螺仪/旋转矢量传感器，头显视角将保持固定。</string>
+
+    <!-- 主页面新增 -->
+    <string name="main_pill">CORK ROOM · 头显相册</string>
+    <string name="main_heading">照片上墙</string>
+    <string name="section_title">我的照片墙</string>
+    <string name="section_hint">点 × 移除不满意的照片</string>
+    <string name="btn_empty_add">选几张照片上墙</string>
+    <string name="preview_live">实时预览</string>
+    <string name="env_status_preparing">场景准备中…</string>
+    <string name="env_status_ready">场景已就绪</string>
+    <string name="env_status_deferred">进入头显时准备场景</string>
+    <string name="preview_stats_format">正面照片墙 · %1$d 张照片</string>
+    <string name="preview_enter_hint">点按进入头显 →</string>
+    <string name="dock_features">立体 · 陀螺仪 · 畸变校正</string>
+    <string name="importing_title">正在导入照片…</string>
+    <string name="importing_subtitle">复制到应用私有目录并生成缩略图</string>
+    <string name="photo_index_format">#%1$02d</string>
+
+    <!-- 可访问性描述 -->
+    <string name="cd_preview_card">正面软木照片墙实时预览，点按进入头显</string>
+    <string name="cd_empty_badge">照片墙</string>
+    <string name="cd_calib_badge">画面校准</string>
+    <string name="cd_delete_confirm_badge">移除照片</string>
+
+    <!-- 校准抽屉新增 -->
+    <string name="calib_subtitle">调好每一项，头显里更舒服</string>
+    <string name="calib_save_settings">保存设置</string>
+    <string name="calib_hint_ipd">一般 60–65 mm，两眼画面重合即可</string>
+    <string name="calib_hint_h_offset">正值画面向外扩，负值向内收</string>
+    <string name="calib_hint_v_offset">正值双眼画面一起上移</string>
+    <string name="calib_hint_fov">数值越大视野越广，边缘更容易发胀</string>
+    <string name="calib_hint_distortion">为凸透镜预校正，0 为关闭</string>
 </resources>

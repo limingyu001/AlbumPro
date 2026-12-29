@@ -14,8 +14,9 @@ import java.util.concurrent.Executors
 
 /**
  * 照片纹理管理（只在 GL 线程调用公开方法）：
- * - 墙面纹理：长边 512，带 mipmap、各向异性过滤，LRU 预算 64MiB。
- * - 放大纹理：只在放大时为一个当前照片加载长边 2048，退出放大立即释放。
+ * - 墙面纹理：自适应分辨率——照片 ≤12 张时长边 1024（单面墙卡片很大，避免放大发糊），
+ *   其余长边 512；带 mipmap、各向异性过滤，LRU 预算 96MiB（48 张 × 512px 也不抖动淘汰）。
+ * - 英雄高清纹理：只在展台打开时为当前英雄照片加载长边 2048，展台完全关闭立即释放。
  * - 解码在后台单线程执行，GL 线程每帧至多上传 4 张，上传后立即回收 Bitmap。
  */
 class PhotoTextureCache(private val photos: List<PhotoItem>) {
@@ -27,6 +28,8 @@ class PhotoTextureCache(private val photos: List<PhotoItem>) {
     }
     private val completed = ConcurrentLinkedQueue<Completed>()
     private val photoById: Map<String, PhotoItem> = photos.associateBy { it.id }
+    // 单面照片墙下，照片越少每张卡片在视野中越大：少量照片用 1024px 墙面纹理保证清晰，多张用 512px 控制内存。
+    private val wallMaxSide: Int = if (photos.size <= LARGE_WALL_THRESHOLD) WALL_MAX_SIDE_LARGE else WALL_MAX_SIDE_SMALL
 
     // accessOrder = true：get 会把条目移到末尾，最前面的是最久未用的。
     private val wallEntries = LinkedHashMap<String, Entry>(16, 0.75f, true)
@@ -99,7 +102,7 @@ class PhotoTextureCache(private val photos: List<PhotoItem>) {
         val sess = session
         executor.execute {
             val bmp = runCatching {
-                ImageDecodeUtil.decodeScaled(File(item.originalPath), WALL_MAX_SIDE)
+                ImageDecodeUtil.decodeScaled(File(item.originalPath), wallMaxSide)
             }.getOrNull()
             completed.add(Completed(photoId, bmp, false, sess))
         }
@@ -240,8 +243,11 @@ class PhotoTextureCache(private val photos: List<PhotoItem>) {
     }
 
     companion object {
-        const val WALL_MAX_SIDE = 512
+        const val LARGE_WALL_THRESHOLD = 12
+        const val WALL_MAX_SIDE_LARGE = 1024
+        const val WALL_MAX_SIDE_SMALL = 512
         const val DETAIL_MAX_SIDE = 2048
-        const val WALL_BUDGET_BYTES = 64L * 1024L * 1024L
+        /** 96MiB：12 张 ×1024px 约 67MB、48 张 ×512px 约 67MB，整面墙同时可见时不会 LRU 抖动。 */
+        const val WALL_BUDGET_BYTES = 96L * 1024L * 1024L
     }
 }

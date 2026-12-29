@@ -155,4 +155,45 @@ class StereoWarpMathTest {
         assertEquals(1f - right[0], left[0], 1e-5f)
         assertEquals(right[1], left[1], 1e-6f)
     }
+
+    @Test
+    fun eyeTargetSize_compensatesOverscanAndCapsAt2048() {
+        // 3200×1440 屏幕：单眼 1600×1440，默认标定 overscan≈1.354 → 期望渲染约 2167×1950，被上限 2048 等比截到 2048×1843
+        val aspect = 1600f / 1440f
+        val over = maxOf(
+            StereoWarpMath.computeOverscan(0f, 0f, aspect, 0.25f, 0.10f, 0.0015f),
+            StereoWarpMath.computeOverscan(0f, 0f, aspect, 0.25f, 0.10f, 0.0015f)
+        ) * StereoWarpMath.SOURCE_SAFETY
+        assertTrue("default overscan ~1.354 but was " + over, over > 1.34f && over < 1.37f)
+        val hi = StereoWarpMath.eyeTargetSize(1600, 1440, over, 2048f)
+        assertEquals(2048, hi[0])
+        assertEquals(1843, hi[1])
+        // 中心有效像素 / 输出像素 = (texW/halfW) / overscan：应从旧版 1280 上限的约 0.59 提升到约 0.945
+        val centerRatio = (hi[0] / 1600f) / over
+        assertTrue("center sampling ratio should be near 1:1, was " + centerRatio, centerRatio > 0.92f && centerRatio < 0.98f)
+        assertTrue(kotlin.math.max(hi[0], hi[1]) <= 2048)
+
+        // 旧版上限 1280 时中心采样率明显偏低（说明清晰度问题来源）
+        val old = StereoWarpMath.eyeTargetSize(1600, 1440, over, 1280f)
+        val oldCenter = (old[0] / 1600f) / over
+        assertTrue("old center ratio " + oldCenter, oldCenter < 0.61f)
+
+        // 1920×1080 屏幕：单眼 960×1080，未触及 2048 上限，按 overscan 等比放大
+        val fhd = StereoWarpMath.eyeTargetSize(960, 1080, over, 2048f)
+        assertEquals(Math.round(960 * over).toInt(), fhd[0])
+        assertEquals(Math.round(1080 * over).toInt(), fhd[1])
+        assertTrue(fhd[0] > 960 && fhd[1] > 1080)
+
+        // 异常/边界输入
+        val low = StereoWarpMath.eyeTargetSize(1600, 1440, 0.5f, 2048f) // overscan 被钳到 1
+        assertEquals(1600, low[0])
+        assertEquals(1440, low[1])
+        val huge = StereoWarpMath.eyeTargetSize(1600, 1440, 9f, 2048f) // overscan 被钳到 2 → 3200×2880 → 2048×1843
+        assertEquals(2048, huge[0])
+        val nan = StereoWarpMath.eyeTargetSize(1600, 1440, Float.NaN, 2048f)
+        assertEquals(1600, nan[0])
+        assertEquals(1440, nan[1])
+        val tiny = StereoWarpMath.eyeTargetSize(0, -5, 1.3f, 2048f)
+        assertTrue(tiny[0] >= 1 && tiny[1] >= 1)
+    }
 }
